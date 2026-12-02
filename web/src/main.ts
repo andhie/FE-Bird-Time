@@ -13,6 +13,7 @@ interface AppState {
   mode: 'gate' | 'scanner';
   dataReady: boolean;
   dataError: string | null;
+  cameraRequested: boolean;
   cameraReady: boolean;
   cameraError: string | null;
   permissionDenied: boolean;
@@ -27,6 +28,7 @@ const state: AppState = {
   mode: 'gate',
   dataReady: false,
   dataError: null,
+  cameraRequested: false,
   cameraReady: false,
   cameraError: null,
   permissionDenied: false,
@@ -54,6 +56,7 @@ const gateUploadBtn = document.getElementById('gate-upload-btn') as HTMLButtonEl
 const gateSearchBtn = document.getElementById('gate-search-btn') as HTMLButtonElement;
 
 const scannerView = document.getElementById('scanner-view')!;
+const previewPane = document.getElementById('preview-pane')!;
 const videoEl = document.getElementById('camera-video') as HTMLVideoElement;
 const zoomControl = document.getElementById('zoom-control')!;
 const zoomSlider = document.getElementById('zoom-slider') as HTMLInputElement;
@@ -70,12 +73,27 @@ const fileInput = document.getElementById('file-input') as HTMLInputElement;
 
 const searchPanel = document.getElementById('search-panel')!;
 const searchInput = document.getElementById('search-input') as HTMLInputElement;
+const closeSearchBtn = document.getElementById('close-search-btn') as HTMLButtonElement;
 const searchResults = document.getElementById('search-results')!;
 const resultContent = document.getElementById('result-content')!;
 
 function render(): void {
+  const wasPreviewVisible = !scannerView.hidden && !previewPane.hidden;
+
   permissionGate.hidden = state.mode !== 'gate';
   scannerView.hidden = state.mode !== 'scanner';
+  scannerView.classList.toggle('search-open', state.searchOpen);
+
+  // Hide camera preview while searching (or when using web app without camera)
+  const shouldHidePreview = state.searchOpen || !state.cameraRequested;
+  scannerView.classList.toggle('preview-hidden', shouldHidePreview);
+  previewPane.hidden = shouldHidePreview;
+
+  // Resume playback defensively after display:none on iOS Safari/WebKit
+  const isPreviewVisible = !scannerView.hidden && !previewPane.hidden;
+  if (!wasPreviewVisible && isPreviewVisible && state.cameraReady) {
+    videoEl.play().catch(() => {});
+  }
 
   // Permission gate copy
   if (state.permissionDenied) {
@@ -91,17 +109,19 @@ function render(): void {
   // Startup status
   const statusLines: string[] = [];
   if (!state.dataReady && !state.dataError) statusLines.push('Loading questions…');
-  if (state.mode === 'scanner' && !state.cameraReady && !state.cameraError) {
+  if (state.mode === 'scanner' && state.cameraRequested && !state.cameraReady && !state.cameraError) {
     statusLines.push('Starting camera…');
   }
   startupStatus.hidden = statusLines.length === 0;
   startupStatus.textContent = statusLines.join(' ');
 
   // Scan button
+  scanBtn.hidden = shouldHidePreview;
   scanBtn.disabled = !(
     state.cameraReady &&
     state.dataReady &&
     !state.scanning &&
+    !state.searchOpen &&
     state.cameraError === null
   );
   if (state.scanning) {
@@ -218,9 +238,13 @@ async function loadQuestions(): Promise<void> {
     state.dataError = err instanceof Error ? err.message : 'Failed to load questions';
   }
   render();
+  if (state.searchOpen) {
+    updateManualSearch();
+  }
 }
 
 async function startCamera(): Promise<void> {
+  state.cameraRequested = true;
   state.cameraReady = false;
   state.cameraError = null;
   render();
@@ -296,7 +320,7 @@ async function runOcrWithFallback(
 }
 
 async function startCameraScan(): Promise<void> {
-  if (!matcher || !state.cameraReady || state.scanning) return;
+  if (!matcher || !state.cameraReady || state.scanning || state.searchOpen) return;
 
   const activeId = ++requestId;
   state.scanning = true;
@@ -330,6 +354,7 @@ async function scanUploadedFile(file: Blob): Promise<void> {
   if (!matcher || state.scanning) return;
 
   state.mode = 'scanner';
+  state.searchOpen = false;
   const activeId = ++requestId;
   state.scanning = true;
   state.attempted = true;
@@ -356,6 +381,17 @@ async function scanUploadedFile(file: Blob): Promise<void> {
   }
 }
 
+function setSearchOpen(open: boolean, restoreFocus = false): void {
+  state.searchOpen = open;
+  render();
+  if (open) {
+    updateManualSearch();
+    searchInput.focus();
+  } else if (restoreFocus) {
+    toggleSearchBtn.focus();
+  }
+}
+
 function updateManualSearch(): void {
   searchResults.replaceChildren();
   if (!matcher) return;
@@ -370,7 +406,7 @@ function updateManualSearch(): void {
       state.attempted = true;
       state.match = { question: q, score: 1.0, strong: true };
       state.message = '';
-      render();
+      setSearchOpen(false, true);
     });
     li.append(btn);
     searchResults.append(li);
@@ -424,16 +460,21 @@ window.addEventListener('paste', (event) => {
 
 gateSearchBtn.addEventListener('click', () => {
   state.mode = 'scanner';
-  state.searchOpen = true;
-  render();
-  searchInput.focus();
+  setSearchOpen(true);
 });
 
 toggleSearchBtn.addEventListener('click', () => {
-  state.searchOpen = !state.searchOpen;
-  render();
-  if (state.searchOpen) {
-    searchInput.focus();
+  setSearchOpen(!state.searchOpen);
+});
+
+closeSearchBtn.addEventListener('click', () => {
+  setSearchOpen(false, true);
+});
+
+searchPanel.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !event.isComposing && state.searchOpen) {
+    event.preventDefault();
+    setSearchOpen(false, true);
   }
 });
 

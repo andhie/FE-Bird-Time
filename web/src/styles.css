@@ -201,6 +201,13 @@ body {
     height: 100%;
     flex-direction: column-reverse;
   }
+
+  .scanner-view.preview-hidden .controls-pane {
+    max-width: 640px;
+    width: 100%;
+    margin-inline: auto;
+    flex-direction: column;
+  }
 }
 
 /* Buttons */
@@ -254,6 +261,7 @@ body {
 .btn-tonal {
   background: var(--surface-variant);
   color: var(--on-surface);
+  border: 1px solid transparent;
 }
 
 .btn-scan {
@@ -326,7 +334,21 @@ body {
   flex-shrink: 0;
 }
 
+.scanner-view.search-open .search-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
 .search-input {
+  flex: 1;
+  min-width: 0;
   width: 100%;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
@@ -337,9 +359,16 @@ body {
   font-family: inherit;
 }
 
-.search-input:focus {
+.search-input:focus-visible,
+.btn:focus-visible,
+.search-result-item:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 1px;
+  outline-offset: 2px;
+}
+
+#toggle-search-btn[aria-expanded='true'] {
+  border: 1px solid var(--primary);
+  color: var(--primary);
 }
 
 .search-results {
@@ -351,6 +380,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.scanner-view.search-open .search-results {
+  flex: 1;
+  min-height: 0;
+  max-height: 55dvh;
 }
 
 .search-result-item {
@@ -368,6 +403,14 @@ body {
 
 .search-result-item:hover {
   border-color: var(--primary);
+}
+
+@media (pointer: coarse) {
+  .btn-sm,
+  .search-input,
+  .search-result-item {
+    min-block-size: 44px;
+  }
 }
 
 /* Result Card */
@@ -476,6 +519,18 @@ body {
   font-size: 0.95rem;
   line-height: 1.45;
   color: var(--on-surface-variant);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
 }
 
 [hidden] {

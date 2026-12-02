@@ -16,7 +16,12 @@ function syncAssetsPlugin(): Plugin {
       copyFileSync(questionsSrc, resolve(publicDir, 'questions.json'));
     }
 
-    // Sync app icon for PWA manifest
+    // Sync app icons for PWA manifest
+    const icon192Src = resolve(__dirname, '../app/src/main/res/mipmap-xxxhdpi/ic_launcher.png');
+    if (existsSync(icon192Src)) {
+      copyFileSync(icon192Src, resolve(publicDir, 'icon-192.png'));
+    }
+
     const iconSrc = resolve(__dirname, '../app/src/main/ic_launcher-playstore.png');
     if (existsSync(iconSrc)) {
       copyFileSync(iconSrc, resolve(publicDir, 'icon-512.png'));
