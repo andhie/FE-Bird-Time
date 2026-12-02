@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#101713" />
+    <meta name="description" content="On-device camera companion for Fire Emblem: Fortune's Weave Bird Time questions." />
+    <title>Bird Time</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icon-512.png" />
+    <link rel="apple-touch-icon" href="./icon-512.png" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <!-- Permission Gate -->
+      <main id="permission-gate" class="permission-gate" hidden>
+        <div class="permission-content">
+          <h1 id="permission-title" class="permission-title">Point. Scan.<br />Perfect Bird Time</h1>
+          <p id="permission-body" class="permission-body">
+            Find answers with your camera. Everything stays on your device.
+          </p>
+          <button id="allow-camera-btn" class="btn btn-primary btn-lg" type="button">
+            Allow camera
+          </button>
+          <p id="permission-error" class="error-text" hidden></p>
+          <div class="permission-divider">or use without camera</div>
+          <div class="fallback-row">
+            <button id="gate-upload-btn" class="btn btn-outlined" type="button">
+              Upload screenshot
+            </button>
+            <button id="gate-search-btn" class="btn btn-outlined" type="button">
+              Search manually
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Main Scanner Layout -->
+      <main id="scanner-view" class="scanner-view" hidden>
+        <!-- Camera Preview Pane -->
+        <section class="preview-pane" aria-label="Camera preview">
+          <video id="camera-video" class="camera-video" playsinline autoplay muted></video>
+
+          <!-- Screen Guides matching Android GAME_SCREEN and QUESTION_ZONE -->
+          <div class="guide-overlay" aria-hidden="true">
+            <div class="guide-game-screen"></div>
+            <div class="guide-question-zone"></div>
+          </div>
+
+          <!-- Optional Zoom Control (shown when browser/camera supports zoom) -->
+          <div id="zoom-control" class="zoom-control" hidden>
+            <label for="zoom-slider" class="zoom-label">Zoom</label>
+            <input id="zoom-slider" type="range" min="1" max="3" step="0.1" value="1" />
+          </div>
+        </section>
+
+        <!-- Controls & Result Pane -->
+        <section class="controls-pane">
+          <div class="scan-controls">
+            <p id="startup-status" class="status-line" hidden></p>
+
+            <button id="scan-btn" class="btn btn-primary btn-scan" type="button" disabled>
+              Scan question
+            </button>
+
+            <div id="scan-progress" class="progress-bar" role="progressbar" aria-label="Scanning" hidden>
+              <div class="progress-bar-indeterminate"></div>
+            </div>
+
+            <div id="camera-error-box" class="camera-error-box" hidden>
+              <p id="camera-error-text" class="error-text"></p>
+              <button id="retry-camera-btn" class="btn btn-outlined btn-sm" type="button">
+                Retry camera
+              </button>
+            </div>
+
+            <div class="utility-row">
+              <button id="upload-btn" class="btn btn-tonal btn-sm" type="button">
+                Upload image
+              </button>
+              <button id="toggle-search-btn" class="btn btn-tonal btn-sm" type="button" aria-expanded="false">
+                Search text
+              </button>
+            </div>
+          </div>
+
+          <!-- Manual Search Panel (collapsible) -->
+          <div id="search-panel" class="search-panel" hidden>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="Type part of the question…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <ul id="search-results" class="search-results" aria-label="Matching questions"></ul>
+          </div>
+
+          <!-- Result Card -->
+          <article id="result-card" class="result-card" aria-live="polite">
+            <div id="result-content" class="result-content"></div>
+          </article>
+        </section>
+      </main>
+
+      <!-- Hidden file input for screenshot upload -->
+      <input id="file-input" type="file" accept="image/*" hidden />
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+public/questions.json
+public/icon-512.png
+public/ocr/worker.min.js
+public/ocr/core/

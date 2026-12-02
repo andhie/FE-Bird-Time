@@ -1,0 +1,17 @@
+{
+  "name": "Bird Time",
+  "short_name": "Bird Time",
+  "description": "On-device camera companion for Fire Emblem: Fortune's Weave Bird Time questions.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101713",
+  "theme_color": "#101713",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
